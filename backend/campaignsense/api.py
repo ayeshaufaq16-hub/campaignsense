@@ -12,6 +12,7 @@ from typing import Any
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 
 load_dotenv()
 
@@ -107,4 +108,6 @@ async def analyze(
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "File too large (limit 5 MB).")
-    return analyse(content, use_llm)
+    # Run in a worker thread: LLM calls can take a minute, and blocking the event loop
+    # would stop /health from answering, so the host would restart the service.
+    return await run_in_threadpool(analyse, content, use_llm)

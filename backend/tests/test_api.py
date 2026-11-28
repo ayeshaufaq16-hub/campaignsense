@@ -36,3 +36,53 @@ def test_rate_limit(generated, monkeypatch):
     r = client.post("/api/analyze", files=files)
     assert r.status_code == 429
     api._hits.clear()
+
+
+
+def test_health_answers_while_analysis_runs(monkeypatch):
+    """A slow analysis must not block /health: the host restarts the app if it does.
+
+    Runs a real uvicorn server (one event loop, like production) in a thread.
+    """
+    import socket
+    import threading
+    import time
+
+    import httpx
+    import uvicorn
+
+    def slow_analyse(content, use_llm):
+        time.sleep(2.0)
+        return {"ok": True}
+
+    monkeypatch.setattr(api, "analyse", slow_analyse)
+    api._hits.clear()
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(api.app, port=port, log_level="error"))
+    threading.Thread(target=server.run, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    for _ in range(100):
+        if server.started:
+            break
+        time.sleep(0.05)
+
+    result: dict = {}
+
+    def upload() -> None:
+        result["r"] = httpx.post(f"{base}/api/analyze", files={"file": ("x.csv", b"a")},
+                                 timeout=10)
+
+    t = threading.Thread(target=upload)
+    t.start()
+    time.sleep(0.5)  # the upload is now inside slow_analyse
+    t0 = time.monotonic()
+    health = httpx.get(f"{base}/health", timeout=10)
+    elapsed = time.monotonic() - t0
+    t.join()
+    server.should_exit = True
+    api._hits.clear()
+    assert health.status_code == 200
+    assert elapsed < 1.0, f"/health took {elapsed:.1f}s while an analysis was running"
+    assert result["r"].json() == {"ok": True}
