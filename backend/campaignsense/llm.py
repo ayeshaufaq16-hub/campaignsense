@@ -64,6 +64,7 @@ class GeminiProvider:
     def __init__(self) -> None:
         self.key = os.getenv("GEMINI_API_KEY", "")
         self.model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+        self.thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "low")
         if not self.key:
             raise LLMError("GEMINI_API_KEY is not set.")
 
@@ -80,7 +81,11 @@ class GeminiProvider:
                     "systemInstruction": {"parts": [{"text": system}]},
                     "contents": contents,
                     "tools": [{"functionDeclarations": decls}],
-                    "generationConfig": {"temperature": 0.2},
+                    # Low thinking keeps each call fast; the tools do the heavy analysis.
+                    "generationConfig": {
+                        "temperature": 0.2,
+                        "thinkingConfig": {"thinkingLevel": self.thinking_level},
+                    },
                 }
                 # Retry briefly when Gemini is overloaded or rate-limited.
                 for attempt, wait in enumerate(RETRY_WAITS_S + [None]):

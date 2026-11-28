@@ -34,6 +34,10 @@ def test_gemini_retries_on_503_then_runs_tool_loop(monkeypatch):
     assert seen == [("summarize_period", {"days": 7})]
     assert len(calls) == 3
     assert calls[0].headers["x-goog-api-key"] == "test-key"
+    import json
+
+    body = json.loads(calls[0].content)
+    assert body["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
 
 
 def test_gemini_gives_up_after_retries(monkeypatch):
