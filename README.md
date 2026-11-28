@@ -102,7 +102,7 @@ Optional: copy `backend/.env.example` to `backend/.env` and add a `GEMINI_API_KE
 
 ## Tech stack
 
-**Backend:** Python 3.12, FastAPI, pandas, scikit-learn, SHAP, httpx (Gemini REST) · **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Recharts · **Quality:** pytest (30 tests, 96% coverage on core logic), ruff, mypy, GitHub Actions CI · **Hosting:** Vercel (frontend), Render free tier (API). See [ADR 0003](docs/decisions/0003-hosting.md).
+**Backend:** Python 3.12, FastAPI, pandas, scikit-learn, SHAP, httpx (Gemini REST) · **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Recharts · **Quality:** pytest (35 tests, 96% coverage on core logic), ruff, mypy, GitHub Actions CI · **Hosting:** Vercel (frontend), Render free tier (API). See [ADR 0003](docs/decisions/0003-hosting.md).
 
 Design decisions: [docs/decisions](docs/decisions) · What I learned: [docs/LEARNING_LOG.md](docs/LEARNING_LOG.md)
 

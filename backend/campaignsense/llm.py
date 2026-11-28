@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import os
 import threading
+import time
 from collections.abc import Callable
 from typing import Any, Protocol
 
@@ -53,6 +54,10 @@ class Provider(Protocol):
     def run(self, system: str, user: str, run_tool: ToolRunner, max_steps: int = 8) -> str: ...
 
 
+RETRYABLE = {429, 500, 503}
+RETRY_WAITS_S = [2.0, 4.0]
+
+
 class GeminiProvider:
     name = "gemini"
 
@@ -71,20 +76,25 @@ class GeminiProvider:
         contents: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": user}]}]
         with httpx.Client(timeout=90) as client:
             for _ in range(max_steps):
-                BUDGET.take()
-                resp = client.post(
-                    url,
-                    headers={"x-goog-api-key": self.key},
-                    json={
-                        "systemInstruction": {"parts": [{"text": system}]},
-                        "contents": contents,
-                        "tools": [{"functionDeclarations": decls}],
-                        "generationConfig": {"temperature": 0.2},
-                    },
-                )
+                body = {
+                    "systemInstruction": {"parts": [{"text": system}]},
+                    "contents": contents,
+                    "tools": [{"functionDeclarations": decls}],
+                    "generationConfig": {"temperature": 0.2},
+                }
+                # Retry briefly when Gemini is overloaded or rate-limited.
+                for attempt, wait in enumerate(RETRY_WAITS_S + [None]):
+                    BUDGET.take()
+                    resp = client.post(url, headers={"x-goog-api-key": self.key}, json=body)
+                    if resp.status_code not in RETRYABLE or wait is None:
+                        break
+                    time.sleep(wait * (attempt + 1))
                 if resp.status_code != 200:
                     raise LLMError(f"Gemini error {resp.status_code}: {resp.text[:300]}")
-                cand = resp.json()["candidates"][0]["content"]
+                try:
+                    cand = resp.json()["candidates"][0]["content"]
+                except (KeyError, IndexError, ValueError) as exc:
+                    raise LLMError("Gemini returned no usable answer (possibly blocked).") from exc
                 parts = cand.get("parts", [])
                 calls = [p["functionCall"] for p in parts if "functionCall" in p]
                 if not calls:

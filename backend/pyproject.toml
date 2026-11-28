@@ -26,4 +26,4 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["campaignsense"]
-omit = ["campaignsense/llm.py", "campaignsense/api.py"]
+omit = ["campaignsense/api.py"]
