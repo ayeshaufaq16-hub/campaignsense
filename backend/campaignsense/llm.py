@@ -1,7 +1,8 @@
-"""Model-agnostic LLM layer with tool calling.
+"""LLM layer with tool calling.
 
-Provider is chosen by the LLM_PROVIDER env var: "gemini", "claude" or "offline".
-Each provider runs its own native tool-calling loop and returns the final text.
+Provider is chosen by the LLM_PROVIDER env var: "gemini" or "offline".
+New providers plug in by implementing the Provider protocol (a native
+tool-calling loop that returns the final text).
 A daily call cap protects against runaway cost.
 """
 
@@ -15,7 +16,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from .tools import TOOL_SPECS, to_json
+from .tools import TOOL_SPECS
 
 ToolRunner = Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]]
 
@@ -50,10 +51,6 @@ class Provider(Protocol):
     name: str
 
     def run(self, system: str, user: str, run_tool: ToolRunner, max_steps: int = 8) -> str: ...
-
-
-def _tool_message(evidence_id: str, result: dict[str, Any]) -> str:
-    return to_json({"evidence_id": evidence_id, "result": result})
 
 
 class GeminiProvider:
@@ -104,59 +101,9 @@ class GeminiProvider:
         raise LLMError("Agent did not finish within the step limit.")
 
 
-class ClaudeProvider:
-    name = "claude"
-
-    def __init__(self) -> None:
-        import anthropic
-
-        if not os.getenv("ANTHROPIC_API_KEY"):
-            raise LLMError("ANTHROPIC_API_KEY is not set.")
-        self.client = anthropic.Anthropic()
-        self.model = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
-
-    def run(self, system: str, user: str, run_tool: ToolRunner, max_steps: int = 8) -> str:
-        tools = [
-            {"name": t["name"], "description": t["description"], "input_schema": t["parameters"]}
-            for t in TOOL_SPECS
-        ]
-        messages: list[dict[str, Any]] = [{"role": "user", "content": user}]
-        for _ in range(max_steps):
-            BUDGET.take()
-            response = self.client.beta.messages.create(  # type: ignore[call-overload]
-                model=self.model,
-                max_tokens=16000,
-                system=system,
-                tools=tools,
-                messages=messages,
-                output_config={"effort": "medium"},
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
-            if response.stop_reason == "refusal":
-                raise LLMError("The model declined this request.")
-            # Pass the full content back unchanged (keeps thinking blocks valid).
-            messages.append({"role": "assistant", "content": response.content})
-            tool_uses = [b for b in response.content if b.type == "tool_use"]
-            if response.stop_reason != "tool_use" or not tool_uses:
-                return "".join(b.text for b in response.content if b.type == "text")
-            results = []
-            for b in tool_uses:
-                eid, result = run_tool(b.name, dict(b.input or {}))
-                results.append(
-                    {"type": "tool_result", "tool_use_id": b.id,
-                     "content": _tool_message(eid, result),
-                     "is_error": "error" in result}
-                )
-            messages.append({"role": "user", "content": results})
-        raise LLMError("Agent did not finish within the step limit.")
-
-
 def get_provider(name: str | None = None) -> Provider | None:
     """Return a live provider, or None for the offline report writer."""
     choice = (name or os.getenv("LLM_PROVIDER") or "offline").lower()
     if choice == "gemini":
         return GeminiProvider()
-    if choice == "claude":
-        return ClaudeProvider()
     return None

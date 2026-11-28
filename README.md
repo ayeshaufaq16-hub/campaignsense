@@ -15,7 +15,7 @@ Marketers export Meta / Google Ads data and then spend hours working out *what c
 CampaignSense treats the LLM as a **writer, not a source of facts**:
 
 1. Statistical and ML tools compute the facts (anomalies, drivers, segment comparisons).
-2. An LLM agent calls those tools and drafts findings, each with evidence and a confidence level.
+2. An LLM agent (Gemini) calls those tools and drafts findings, each with evidence and a confidence level.
 3. A **grounding validator** checks every number and entity in the draft against the tool outputs the finding cites. Anything unsupported is removed and shown separately.
 
 ## How it works
@@ -30,7 +30,7 @@ flowchart LR
       C3[explain_drivers<br/>gradient boosting + SHAP]
       C4[compare_segments]
     end
-    C <--> D[LLM agent<br/>Gemini or Claude, tool calling]
+    C <--> D[LLM agent<br/>Gemini, tool calling]
     D --> E[Draft report<br/>findings + evidence + confidence]
     E --> F{Grounding validator}
     C -. evidence ledger .-> F
@@ -45,7 +45,7 @@ flowchart LR
 | Ingest | Detects Meta vs Google column names, maps them to one schema, rejects broken files with specific errors (negative spend, clicks > impressions, bad dates) | [`ingest.py`](backend/campaignsense/ingest.py) |
 | Anomaly detection | Per ad set and metric, compares each day with the median of the previous 28 days in log space, scaled by MAD. Isolation Forest kept as a baseline. | [`anomaly.py`](backend/campaignsense/anomaly.py) |
 | Driver analysis | Gradient-boosted trees predict conversion rate. SHAP values are summed per factor (audience, placement, creative type, day of week, budget). | [`drivers.py`](backend/campaignsense/drivers.py) |
-| Agent | Native tool-calling loop for Gemini (REST) and Claude (Anthropic SDK). Provider set by `LLM_PROVIDER`. Daily call cap. | [`llm.py`](backend/campaignsense/llm.py), [`agent.py`](backend/campaignsense/agent.py) |
+| Agent | Native Gemini tool-calling loop behind a small provider interface (`LLM_PROVIDER`), so other models can be added. Daily call cap. | [`llm.py`](backend/campaignsense/llm.py), [`agent.py`](backend/campaignsense/agent.py) |
 | Validator | Extracts numbers and ad set / campaign names from each finding and checks them against the cited evidence (with rounding tolerance) | [`validator.py`](backend/campaignsense/validator.py) |
 | Demo mode | The frontend ships a cached report, so it works with no backend and no key. The offline report writer uses the same tools with templates instead of an LLM. | [`build_demo_cache.py`](data/build_demo_cache.py) |
 
@@ -102,7 +102,7 @@ Optional: copy `backend/.env.example` to `backend/.env` and add a `GEMINI_API_KE
 
 ## Tech stack
 
-**Backend:** Python 3.12, FastAPI, pandas, scikit-learn, SHAP, Anthropic SDK, httpx (Gemini REST) · **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Recharts · **Quality:** pytest (30 tests, 96% coverage on core logic), ruff, mypy, GitHub Actions CI · **Hosting:** Vercel (frontend), Render free tier (API). See [ADR 0003](docs/decisions/0003-hosting.md).
+**Backend:** Python 3.12, FastAPI, pandas, scikit-learn, SHAP, httpx (Gemini REST) · **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Recharts · **Quality:** pytest (30 tests, 96% coverage on core logic), ruff, mypy, GitHub Actions CI · **Hosting:** Vercel (frontend), Render free tier (API). See [ADR 0003](docs/decisions/0003-hosting.md).
 
 Design decisions: [docs/decisions](docs/decisions) · What I learned: [docs/LEARNING_LOG.md](docs/LEARNING_LOG.md)
 

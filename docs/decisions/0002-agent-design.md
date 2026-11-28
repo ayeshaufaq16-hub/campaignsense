@@ -10,7 +10,7 @@ An LLM summary of campaign data is useful only if its numbers are right. LLMs pr
 - **Evidence ledger.** Every tool call is stored with an ID (E1, E2…). Findings must cite these IDs.
 - **Post-hoc grounding validator.** Every number and every ad set / campaign name in a finding must match the evidence that finding cites, at the precision written (3.1 matches 3.14) or within 1%. Unsupported findings are removed but still shown, with the reason, so nothing is hidden.
 - **Confidence is partly mechanical.** The model proposes high/medium/low. The validator lowers it to "low" when the cited tool flagged thin data.
-- **Model-agnostic.** Gemini (free tier, REST) and Claude (Anthropic SDK) both run their native tool-calling loops behind one interface, picked with `LLM_PROVIDER`. An offline template writer uses the same tools for demo mode and tests.
+- **Provider interface.** Gemini (free tier, REST) runs its native tool-calling loop behind a small `Provider` interface selected with `LLM_PROVIDER`, so another model can be added without touching the agent. An offline template writer uses the same tools for demo mode and tests.
 
 ## Why not alternatives
 - *Ask the LLM to "only use given numbers"*: a prompt is a request, not a guarantee. We keep the prompt rule and still verify.
