@@ -8,3 +8,4 @@ shap==0.54.1
 httpx==0.29.0
 python-multipart==0.0.34
 python-dotenv==1.2.4
+anthropic==2.14.0
