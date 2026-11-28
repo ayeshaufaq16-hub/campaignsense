@@ -74,7 +74,7 @@ class GeminiProvider:
             for t in TOOL_SPECS
         ]
         contents: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": user}]}]
-        with httpx.Client(timeout=90) as client:
+        with httpx.Client(timeout=60) as client:
             for _ in range(max_steps):
                 body = {
                     "systemInstruction": {"parts": [{"text": system}]},
@@ -85,7 +85,11 @@ class GeminiProvider:
                 # Retry briefly when Gemini is overloaded or rate-limited.
                 for attempt, wait in enumerate(RETRY_WAITS_S + [None]):
                     BUDGET.take()
-                    resp = client.post(url, headers={"x-goog-api-key": self.key}, json=body)
+                    try:
+                        resp = client.post(url, headers={"x-goog-api-key": self.key},
+                                           json=body)
+                    except httpx.HTTPError as exc:
+                        raise LLMError(f"Gemini request failed: {type(exc).__name__}") from exc
                     if resp.status_code not in RETRYABLE or wait is None:
                         break
                     time.sleep(wait * (attempt + 1))

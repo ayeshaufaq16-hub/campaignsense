@@ -57,3 +57,15 @@ def test_missing_key_and_daily_cap(monkeypatch):
     with pytest.raises(llm.LLMError, match="cap"):
         budget.take()
     assert llm.get_provider("offline") is None
+
+
+def test_gemini_timeout_becomes_llm_error(monkeypatch):
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(llm.httpx, "Client",
+                        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    with pytest.raises(llm.LLMError, match="ReadTimeout"):
+        llm.GeminiProvider().run("sys", "user", lambda n, a: ("E1", {}))

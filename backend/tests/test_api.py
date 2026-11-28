@@ -86,3 +86,22 @@ def test_health_answers_while_analysis_runs(monkeypatch):
     assert health.status_code == 200
     assert elapsed < 1.0, f"/health took {elapsed:.1f}s while an analysis was running"
     assert result["r"].json() == {"ok": True}
+
+
+def test_unexpected_llm_failure_falls_back_to_offline(generated, monkeypatch):
+    df, _ = generated
+    real = api.run_agent
+
+    def flaky(frame, provider="env", drivers_result=None):
+        if provider == "env":
+            raise RuntimeError("boom")
+        return real(frame, provider, drivers_result)
+
+    monkeypatch.setattr(api, "run_agent", flaky)
+    api._hits.clear()
+    csv = synth.to_meta_export(df).to_csv(index=False).encode()
+    r = client.post("/api/analyze?use_llm=true", files={"file": ("x.csv", csv, "text/csv")})
+    assert r.status_code == 200
+    rep = r.json()["report"]
+    assert rep["writer"] == "offline" and "RuntimeError" in rep["llm_error"]
+    api._hits.clear()

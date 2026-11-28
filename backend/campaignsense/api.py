@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 from collections import defaultdict, deque
@@ -71,6 +72,10 @@ def analyse(content: bytes, use_llm: bool) -> dict[str, Any]:
     except LLMError as exc:
         report = run_agent(df, "offline", driver_result)
         report["llm_error"] = str(exc)
+    except Exception as exc:  # noqa: BLE001 - never fail the request because of the LLM
+        logging.exception("LLM report failed; falling back to offline writer")
+        report = run_agent(df, "offline", driver_result)
+        report["llm_error"] = f"Unexpected error ({type(exc).__name__}); see server logs."
     return {
         "source_format": result.source_format,
         "warnings": result.warnings,
