@@ -1,0 +1,81 @@
+{
+  "anomalies": [
+    {
+      "ad_set": "AS08",
+      "type": "spend_spike",
+      "metric": "spend",
+      "start": "2026-08-24",
+      "end": "2026-08-24"
+    },
+    {
+      "ad_set": "AS09",
+      "type": "ctr_drop",
+      "metric": "ctr",
+      "start": "2026-10-25",
+      "end": "2026-10-26"
+    },
+    {
+      "ad_set": "AS13",
+      "type": "cvr_drop",
+      "metric": "cvr",
+      "start": "2026-10-21",
+      "end": "2026-10-23"
+    },
+    {
+      "ad_set": "AS11",
+      "type": "cvr_spike",
+      "metric": "cvr",
+      "start": "2026-09-20",
+      "end": "2026-09-21"
+    },
+    {
+      "ad_set": "AS05",
+      "type": "spend_spike",
+      "metric": "spend",
+      "start": "2026-09-23",
+      "end": "2026-09-24"
+    },
+    {
+      "ad_set": "AS04",
+      "type": "ctr_drop",
+      "metric": "ctr",
+      "start": "2026-10-26",
+      "end": "2026-10-26"
+    },
+    {
+      "ad_set": "AS02",
+      "type": "cvr_drop",
+      "metric": "cvr",
+      "start": "2026-09-03",
+      "end": "2026-09-05"
+    },
+    {
+      "ad_set": "AS12",
+      "type": "cvr_spike",
+      "metric": "cvr",
+      "start": "2026-10-19",
+      "end": "2026-10-19"
+    },
+    {
+      "ad_set": "AS12",
+      "type": "spend_spike",
+      "metric": "spend",
+      "start": "2026-09-15",
+      "end": "2026-09-16"
+    },
+    {
+      "ad_set": "AS01",
+      "type": "ctr_drop",
+      "metric": "ctr",
+      "start": "2026-10-01",
+      "end": "2026-10-03"
+    }
+  ],
+  "driver_importance": {
+    "audience": 0.323263182935307,
+    "creative_type": 0.15323361441668545,
+    "placement": 0.10928150368113859,
+    "day_of_week": 0.027223014249331136,
+    "budget": 0.0
+  }
+}
