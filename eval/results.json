@@ -1,0 +1,86 @@
+{
+  "test_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "anomaly": {
+    "robust_z": {
+      "precision": {
+        "mean": 0.754,
+        "std": 0.104
+      },
+      "recall": {
+        "mean": 0.9,
+        "std": 0.078
+      },
+      "f1": {
+        "mean": 0.818,
+        "std": 0.082
+      }
+    },
+    "isolation_forest": {
+      "precision": {
+        "mean": 0.34,
+        "std": 0.031
+      },
+      "recall": {
+        "mean": 0.793,
+        "std": 0.072
+      },
+      "f1": {
+        "mean": 0.474,
+        "std": 0.035
+      }
+    }
+  },
+  "drivers": {
+    "true_ranking": [
+      "audience",
+      "creative_type",
+      "placement",
+      "day_of_week",
+      "budget"
+    ],
+    "top1_correct_rate": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "top3_set_correct_rate": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "budget_ranked_last_rate": {
+      "mean": 0.9,
+      "std": 0.3
+    },
+    "spearman_rho": {
+      "mean": 0.93,
+      "std": 0.046
+    },
+    "holdout_r2": {
+      "mean": 0.539,
+      "std": 0.041
+    }
+  },
+  "validator": {
+    "clean_findings_kept_rate": 1.0,
+    "clean_findings_n": 60,
+    "fabricated_number_caught_rate": 0.879,
+    "fake_entity_caught_rate": 1.0,
+    "fake_evidence_caught_rate": 1.0,
+    "injected_n": {
+      "fabricated_number": 58,
+      "fake_entity": 60,
+      "fake_evidence": 60
+    }
+  },
+  "runtime_s": 9.9
+}
