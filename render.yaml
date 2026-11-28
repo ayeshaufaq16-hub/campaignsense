@@ -1,0 +1,26 @@
+# Render Blueprint for the CampaignSense API (free plan).
+# In Render: New > Blueprint > pick this repo. Then fill in the secret env vars in the dashboard.
+services:
+  - type: web
+    name: campaignsense-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn campaignsense.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_DAILY_CALL_CAP
+        value: "200"
+      - key: RATE_LIMIT_PER_MIN
+        value: "10"
+      - key: CORS_ORIGINS
+        sync: false

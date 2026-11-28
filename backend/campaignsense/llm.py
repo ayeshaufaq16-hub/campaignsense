@@ -61,7 +61,7 @@ class GeminiProvider:
 
     def __init__(self) -> None:
         self.key = os.getenv("GEMINI_API_KEY", "")
-        self.model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        self.model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
         if not self.key:
             raise LLMError("GEMINI_API_KEY is not set.")
 
