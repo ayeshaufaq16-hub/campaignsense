@@ -143,8 +143,12 @@ def offline_report(box: Toolbox) -> dict[str, Any]:
     }
 
 
-def run_agent(df: pd.DataFrame, provider: Provider | None | str = "env") -> dict[str, Any]:
-    box = Toolbox(df)
+def run_agent(
+    df: pd.DataFrame,
+    provider: Provider | None | str = "env",
+    drivers_result: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    box = Toolbox(df, drivers_result=drivers_result)
     prov = get_provider() if provider == "env" else (
         get_provider(provider) if isinstance(provider, str) else provider
     )

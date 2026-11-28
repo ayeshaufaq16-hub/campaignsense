@@ -12,7 +12,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import shap
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 
@@ -51,6 +50,8 @@ def explain(df: pd.DataFrame, seed: int = 0) -> dict[str, Any]:
     )
     model.fit(x_tr, y_tr, sample_weight=w_tr)
     r2 = float(model.score(x_te, y_te, sample_weight=w_te))
+
+    import shap  # imported lazily: it is heavy and only needed here
 
     sample = x_te.sample(min(len(x_te), 800), random_state=seed)
     shap_values = shap.TreeExplainer(model).shap_values(sample)

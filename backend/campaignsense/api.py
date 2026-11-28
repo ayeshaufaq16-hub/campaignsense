@@ -64,10 +64,11 @@ def analyse(content: bytes, use_llm: bool) -> dict[str, Any]:
     account["roas"] = (account["revenue"] / account["spend"].replace(0, float("nan"))).round(3)
     account["ctr_pct"] = (100 * account["clicks"] / account["impressions"]).round(3)
     account["date"] = account["date"].dt.strftime("%Y-%m-%d")
+    driver_result = drivers.explain(df)  # computed once, shared with the agent
     try:
-        report = run_agent(df, "env" if use_llm else "offline")
+        report = run_agent(df, "env" if use_llm else "offline", driver_result)
     except LLMError as exc:
-        report = run_agent(df, "offline")
+        report = run_agent(df, "offline", driver_result)
         report["llm_error"] = str(exc)
     return {
         "source_format": result.source_format,
@@ -75,7 +76,7 @@ def analyse(content: bytes, use_llm: bool) -> dict[str, Any]:
         "rows": len(df),
         "timeseries": account.round(2).fillna(0).to_dict(orient="records"),
         "anomalies": anomaly.detect(df, "robust_z"),
-        "drivers": drivers.explain(df),
+        "drivers": driver_result,
         "report": report,
     }
 

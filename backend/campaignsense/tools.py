@@ -50,6 +50,7 @@ def _pct_change(new: float | None, old: float | None) -> float | None:
 class Toolbox:
     df: pd.DataFrame
     ledger: dict[str, dict[str, Any]] = field(default_factory=dict)
+    drivers_result: dict[str, Any] | None = None  # computed once, reused
 
     # ---- tool implementations -------------------------------------------------
 
@@ -94,7 +95,9 @@ class Toolbox:
 
     def explain_drivers(self) -> dict[str, Any]:
         """SHAP-based ranking of what drives conversion rate."""
-        return drivers.explain(self.df)
+        if self.drivers_result is None:
+            self.drivers_result = drivers.explain(self.df)
+        return self.drivers_result
 
     def compare_segments(self, dimension: str, days: int = 30) -> dict[str, Any]:
         """Compare performance across one dimension over the last `days` days."""
