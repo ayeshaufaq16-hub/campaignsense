@@ -2,7 +2,7 @@
 
 **An agentic AI analyst for ad campaign exports. It finds what changed, explains why, and writes a report in which every number is checked against tool outputs.**
 
-**Live demo:** _coming after deployment_ · works without an API key (demo mode)
+**Live demo:** https://campaignsense.vercel.app · works without an API key (demo mode)
 
 ![CI](https://github.com/ayeshaufaq16-hub/campaignsense/actions/workflows/ci.yml/badge.svg)
 
